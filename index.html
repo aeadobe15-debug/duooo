@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11141b">
+  <meta name="description" content="造物台毕设 3D 打印工作台，预览模型、核对尺寸并计算打印费用。">
+  <meta name="print-service" content="preview">
+  <title>造物台 · 毕设 3D 打印</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./student.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" aria-label="主导航">
+      <a class="brand" href="#workspace" aria-label="造物台工作台">
+        <span class="brand-mark" data-icon="brand"></span>
+        <span><strong>造物台</strong><small>毕设 3D 打印</small></span>
+      </a>
+      <span class="nav-label">工作区</span>
+      <nav class="navigation">
+        <a href="#workspace" data-page="workspace" class="active" aria-current="page"><span data-icon="cube"></span>模型工作台</a>
+        <a href="#orders" data-page="orders"><span data-icon="order"></span>我的订单<span class="nav-count" id="order-count" hidden></span></a>
+      </nav>
+      <div class="sidebar-bottom">
+        <button type="button" class="nav-help" id="help-button"><span data-icon="help"></span>使用说明</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section id="workspace" class="page" aria-labelledby="workspace-title">
+        <header class="page-heading">
+          <div><h1 id="workspace-title">模型工作台</h1><p>上传毕设模型，确认打印效果、成品尺寸和费用。</p></div>
+          <div class="heading-actions">
+            <button type="button" class="button secondary" id="demo-button"><span data-icon="cube"></span>试用示例</button>
+            <button type="button" class="button primary" id="upload-button"><span data-icon="upload"></span>上传模型</button>
+          </div>
+        </header>
+
+        <div class="workbench">
+          <div class="left-stack">
+            <section class="panel preview-panel" aria-label="模型预览">
+              <div class="preview-toolbar">
+                <div class="view-tabs" role="group" aria-label="预览视图">
+                  <button type="button" data-view="model" class="selected" aria-pressed="true"><span data-icon="cube"></span>3D 预览</button>
+                  <button type="button" data-view="layers" aria-pressed="false"><span data-icon="layers"></span>截层预览</button>
+                  <button type="button" data-view="size" aria-pressed="false"><span data-icon="ruler"></span>尺寸对照</button>
+                </div>
+                <div class="preview-actions">
+                  <button type="button" class="icon-button" id="reset-view" title="重置视角" aria-label="重置视角"><span data-icon="target"></span></button>
+                  <button type="button" class="icon-button" id="save-image" title="下载预览图" aria-label="下载预览图"><span data-icon="download"></span></button>
+                </div>
+              </div>
+              <div class="preview-stage" id="drop-zone">
+                <div id="viewer" class="viewer" aria-label="拖动旋转，滚动缩放的三维模型"></div>
+                <div class="stage-top"><span class="stage-pill"><i></i><span id="stage-label">平台 26 × 26 cm</span></span></div>
+                <div class="stage-tools">
+                  <select class="stage-button" id="support-style" aria-label="支撑类型"><option value="tree">树状</option><option value="grid">网格</option></select>
+                  <button type="button" class="stage-button" id="generate-supports" aria-pressed="false"><span data-icon="supports"></span><span id="supports-label">生成支撑</span></button>
+                  <button type="button" class="stage-button" id="focus-surface" aria-pressed="false"><span data-icon="focus"></span><span id="focus-label">成品特写</span></button>
+                </div>
+                <div class="stage-caption" id="stage-caption">每格 1 cm <b>·</b> 左键旋转 <b>·</b> 中键平移 <b>·</b> 滚轮缩放</div>
+                <div class="empty-overlay" id="empty-viewer" hidden><span data-icon="cube"></span><strong>上传模型开始预览</strong><button type="button" class="button secondary" id="empty-upload">选择文件</button></div>
+                <div class="empty-overlay preview-unavailable" id="unavailable-viewer" role="status" hidden><span data-icon="file"></span><strong>待人工预览</strong><small>已保留原文件，提交后由工作人员检查。</small></div>
+                <div class="drag-overlay" id="drag-overlay" hidden><span data-icon="upload"></span><strong>松开鼠标上传模型</strong><small>STL 或 3MF</small></div>
+              </div>
+              <div class="layer-controls" id="layer-controls" hidden>
+                <label for="layer-slider"><span data-icon="layers"></span>截层高度</label><input id="layer-slider" type="range" min="0" max="100" value="72" step="1"><output for="layer-slider" id="layer-value">—</output>
+              </div>
+              <div class="model-readout">
+                <div><span>长度 <b class="axis axis-x">X</b></span><strong id="dim-x">—</strong><small>cm</small></div>
+                <div><span>宽度 <b class="axis axis-y">Y</b></span><strong id="dim-y">—</strong><small>cm</small></div>
+                <div><span>高度 <b class="axis axis-z">Z</b></span><strong id="dim-z">—</strong><small>cm</small></div>
+              </div>
+            </section>
+
+            <section class="panel files-panel" aria-labelledby="files-title">
+              <div class="section-heading"><h2 id="files-title">模型文件 <span id="file-count" class="count">0</span></h2><button type="button" class="text-button" id="add-file"><span data-icon="plus"></span>添加文件</button></div>
+              <div class="file-list" id="file-list"></div>
+              <button type="button" class="checkbar" id="check-button" disabled><span data-icon="check"></span><span id="check-label">模型检查</span><small id="check-summary"></small><span data-icon="arrow"></span></button>
+              <p id="file-message" class="file-message" role="status" hidden></p>
+            </section>
+          </div>
+
+          <aside class="right-stack" aria-label="打印配置和报价">
+            <section class="panel settings-panel" aria-labelledby="settings-title">
+              <div class="section-heading"><h2 id="settings-title"><span class="heading-icon" data-icon="sliders"></span>打印设置</h2></div>
+              <div class="settings-content">
+                <div class="field-columns">
+                  <div class="field"><span>打印材料</span><div class="input-unit fixed-option">PLA</div></div>
+                  <div class="field"><span>打印精度</span><div class="input-unit fixed-option">0.20 mm</div></div>
+                </div>
+                <div class="field">
+                  <div class="field-line"><span id="color-label">成品颜色</span><small id="color-name"></small></div>
+                  <div class="swatches" id="swatches" role="group" aria-labelledby="color-label"></div>
+                </div>
+                <div class="field-columns">
+                  <div class="field"><label for="scale">缩放比例</label><div class="input-unit"><input id="scale" type="number" min="0.01" max="100000" value="100" step="any" inputmode="decimal"><span>%</span></div></div>
+                  <div class="field"><label for="quantity">打印套数</label><div class="input-unit"><input id="quantity" type="number" min="1" max="99" value="1" step="1" inputmode="numeric"><span>套</span></div></div>
+                </div>
+                <button type="button" class="button secondary size-scale-button" id="size-scale-button" aria-haspopup="dialog" disabled><span data-icon="ruler"></span>按尺寸缩放</button>
+                <div class="field">
+                  <label for="infill">填充率</label>
+                  <div class="select-wrap"><span data-icon="layers"></span><select id="infill"><option value="25">25%</option><option value="50">50%</option><option value="75">75%</option><option value="100">100%</option></select><span data-icon="chevron"></span></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel quote-panel" aria-labelledby="quote-title">
+              <div class="quote-top"><div><h2 id="quote-title">预计打印费用</h2><div class="quote-price"><span>¥</span><strong id="quote-price">—</strong></div></div><span class="quote-type" id="quote-type"><i></i><span id="quote-type-label">模型估算</span></span></div>
+              <div class="quote-metrics">
+                <div><span data-icon="box"></span><span>预计用料<strong id="quote-grams">—</strong></span></div>
+                <div><span data-icon="clock"></span><span>预计机时<strong id="quote-hours">—</strong></span></div>
+              </div>
+              <div class="quote-notes" id="quote-note" aria-live="polite">上传模型后自动试算。</div>
+              <div class="quote-actions">
+                <button type="button" class="button primary submit-button" id="submit-button" disabled>提交打印申请 <span data-icon="arrow"></span></button>
+                <button type="button" class="text-button measured-button" id="retry-quote" hidden>重新估价</button>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </section>
+
+      <section id="orders" class="page" aria-labelledby="orders-title" hidden>
+        <header class="page-heading"><div><h1 id="orders-title">我的订单</h1><p>查看已提交的打印申请、报价和进度。</p></div><a class="button primary" href="#workspace" id="new-print-button"><span data-icon="plus"></span>上传新的打印</a></header>
+        <div id="orders-list" class="orders-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <input id="file-input" type="file" accept=".stl,.3mf" multiple hidden>
+  <dialog class="modal" id="scale-dialog" aria-labelledby="scale-dialog-title">
+    <form id="scale-form">
+      <header class="modal-header"><div><h2 id="scale-dialog-title">按尺寸缩放</h2><p>设定一边的成品尺寸，其他两边等比例缩放。</p></div><button type="button" class="icon-button" data-close title="关闭" aria-label="关闭"><span data-icon="close"></span></button></header>
+      <div class="modal-content">
+        <div class="form-grid size-scale-form">
+          <label for="scale-axis">调整哪一边<select id="scale-axis" name="axis"><option value="0">X · 长</option><option value="1">Y · 宽</option><option value="2">Z · 高</option></select></label>
+          <label for="scale-unit">单位<select id="scale-unit" name="unit"><option value="cm" selected>厘米 (cm)</option><option value="mm">毫米 (mm)</option><option value="m">米 (m)</option><option value="in">英寸 (in)</option></select></label>
+          <label class="full-field" for="scale-target">目标尺寸<input id="scale-target" name="target" type="number" step="any" min="0" inputmode="decimal" required></label>
+        </div>
+        <p class="modal-note" id="scale-result" role="status"></p>
+      </div>
+      <footer class="modal-footer"><button type="button" class="button secondary" data-close>取消</button><button class="button primary" type="submit" id="apply-size-scale">应用尺寸</button></footer>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="order-dialog" aria-labelledby="order-dialog-title">
+    <form id="order-form">
+      <header class="modal-header"><div><h2 id="order-dialog-title">提交打印申请</h2><p>填写交付需求，提交模型和当前估价。</p></div><button type="button" class="icon-button" data-close title="关闭" aria-label="关闭"><span data-icon="close"></span></button></header>
+      <div class="modal-content">
+        <div class="order-preview"><div><strong id="order-summary"></strong><small id="order-spec"></small></div><strong id="order-total"></strong></div>
+        <div class="form-grid">
+          <label>姓名<input name="customer" placeholder="请输入姓名" required maxlength="60" autocomplete="name"></label>
+          <label>联系方式<input name="contact" placeholder="手机号或微信号" required maxlength="100"></label>
+          <label>最晚取件日期<input name="deadline" type="date" required></label>
+          <label>交付方式<select name="delivery"><option value="自提">自提</option><option value="寄送">寄送</option></select></label>
+          <label class="full-field">打印备注 <small>选填</small><textarea name="notes" rows="3" maxlength="600" placeholder="需要打磨、装配或注意的展示面"></textarea></label>
+        </div>
+        <p class="modal-note" id="order-form-status" role="status">提交后可在「我的订单」查看进度。</p>
+        <progress class="upload-progress" id="upload-progress" max="100" value="0" aria-label="当前模型上传进度" hidden></progress>
+        <a class="text-button" id="order-sign-in" href="/signin-with-chatgpt?return_to=%2F%23workspace" target="_top" hidden>登录后提交</a>
+      </div>
+      <footer class="modal-footer"><button type="button" class="button secondary" data-close>返回修改</button><button class="button primary" type="submit" id="confirm-button">提交申请</button></footer>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="help-dialog" aria-labelledby="help-title">
+    <header class="modal-header"><div><h2 id="help-title">使用说明</h2><p>从模型到打印申请</p></div><button type="button" class="icon-button" data-close title="关闭" aria-label="关闭"><span data-icon="close"></span></button></header>
+    <div class="modal-content help-content">
+      <p><strong>上传与尺寸</strong> · 支持 STL 和 3MF。STL 默认按毫米导入，成品尺寸以厘米显示。在「尺寸对照」中，可与平台外的银行卡、手机、笔和易拉罐比较成品大小。</p>
+      <p><strong>截层预览</strong> · 拖动滑杆查看模型在所选高度的几何截面。此视图用于检查形状，实际走线由切片软件生成。</p>
+      <p><strong>成品特写</strong> · 放大观察从平台向上堆叠的 PLA 层纹。3D 视图可查看树状和网格支撑示意，按住鼠标中键可平移视图。</p>
+      <p><strong>模型检查</strong> · 上传时检查破面、异常网格和局部壁厚。系统按分件参考尺寸给出建议。</p>
+      <p><strong>估价与交付</strong> · 估价根据模型和打印选项计算。提交后可在「我的订单」查看报价和进度。</p>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="check-dialog" aria-labelledby="check-title">
+    <header class="modal-header"><div><h2 id="check-title">模型检查结果</h2><p id="check-description"></p></div><button type="button" class="icon-button" data-close title="关闭" aria-label="关闭"><span data-icon="close"></span></button></header>
+    <div class="modal-content" id="check-results"></div>
+    <footer class="modal-footer"><button type="button" class="button primary" data-close>返回工作台</button></footer>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>
